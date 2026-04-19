@@ -1,54 +1,47 @@
 import React, { useEffect, useState } from 'react';
+import { View, StyleSheet } from 'react-native';
 import { useTheme } from '../contexts/ThemeContext';
 
-interface VisualizerProps {
-  isPlaying: boolean;
-}
-
-const Visualizer: React.FC<VisualizerProps> = ({ isPlaying }) => {
-  const { mode, colors } = useTheme();
-  const BAR_COUNT = 20;
-  // Começa baixinho (5%)
-  const [heights, setHeights] = useState<number[]>(new Array(BAR_COUNT).fill(5));
+const Visualizer: React.FC<{ isPlaying: boolean }> = ({ isPlaying }) => {
+  const { colors, mode } = useTheme();
+  const barCount = 15;
+  const [heights, setHeights] = useState<number[]>(new Array(barCount).fill(5));
 
   useEffect(() => {
-    let interval: NodeJS.Timeout;
-
+    let timer: NodeJS.Timeout;
     if (isPlaying) {
-      // Atualiza a cada 80ms para um efeito frenético mas fluido
-      interval = setInterval(() => {
-        setHeights(Array.from({ length: BAR_COUNT }, () => Math.floor(Math.random() * 85) + 10));
-      }, 80);
+      timer = setInterval(() => {
+        setHeights(new Array(barCount).fill(0).map(() => Math.floor(Math.random() * 40) + 10));
+      }, 150);
     } else {
-      // Reseta para o chão quando pausa
-      setHeights(new Array(BAR_COUNT).fill(5));
+      setHeights(new Array(barCount).fill(5));
     }
-
-    return () => clearInterval(interval);
+    return () => clearInterval(timer);
   }, [isPlaying]);
 
   return (
-    <div className="w-full h-[60px] flex items-end justify-between gap-1 px-4 opacity-90 pointer-events-none select-none my-2">
-      {heights.map((height, i) => (
-        <div
+    <View style={styles.container}>
+      {heights.map((h, i) => (
+        <View
           key={i}
-          className="w-full transition-all duration-100 ease-linear"
           style={{
-            height: `${height}%`,
-            // Broklin: Ciano Neon | Jonah: Laranja Industrial
-            backgroundColor: mode === 'BROKLIN' ? colors.primary : '#ff3300',
-            // Broklin: Glow Suave | Jonah: Sem glow, seco
-            boxShadow: mode === 'BROKLIN' ? `0 0 10px ${colors.primary}, 0 0 20px ${colors.primary}` : 'none',
-            borderRadius: mode === 'BROKLIN' ? '2px 2px 0 0' : '0',
-            // Jonah: Glitch de opacidade aleatória
-            opacity: mode === 'JONAH' ? (Math.random() > 0.7 ? 0.4 : 1) : 1,
-            // Jonah: Glitch de posição (Jitter)
-            transform: mode === 'JONAH' && isPlaying && Math.random() > 0.8 ? `translateX(${Math.random() * 4 - 2}px)` : 'none'
+            height: h,
+            width: 8,
+            backgroundColor: colors.primary,
+            borderRadius: mode === 'BROKLIN' ? 2 : 0,
+            opacity: 0.8,
+            shadowColor: colors.primary,
+            shadowOpacity: mode === 'BROKLIN' ? 0.5 : 0,
+            shadowRadius: 5
           }}
         />
       ))}
-    </div>
+    </View>
   );
 };
+
+const styles = StyleSheet.create({
+  container: { height: 60, flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'center', gap: 4, marginBottom: 15 }
+});
 
 export default Visualizer;
